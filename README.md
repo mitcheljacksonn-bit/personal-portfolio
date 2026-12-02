@@ -11,7 +11,9 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:4321/>. Run `npm run check` for content schema and TypeScript checks, `npm run build` to generate `dist/`, and `npm run preview` to serve that production build locally.
+Open <http://localhost:4321/> on the computer running the dev server. If you're on Windows and PowerShell blocks the npm script shim, use `npm.cmd` in place of `npm`.
+
+Run `npm run verify` before pushing. It runs Astro's content and TypeScript checks, then builds the site into `dist/`. Run `npm run preview` after verification to inspect the production build locally.
 
 ## Content and code
 
@@ -46,12 +48,40 @@ Add a Markdown or MDX file under `src/content/design/`. Set `title`, `category`,
 
 Edit the About page to update the biography and replace the portrait placeholder with approved photography. Set `email`, `linkedin` and `resume` in `src/profile.ts` as each becomes available. Place the résumé PDF in `public/` and use its root-relative URL, for example `/mitchel-jackson-resume.pdf`.
 
-## Publishing after approval
+## GitHub and Cloudflare Pages
 
-1. Review employer-related text and obtain approval for imagery, case studies, claims and demos. Replace or remove development placeholders as appropriate.
-2. Track this directory in Git and push to your chosen GitHub repository.
-3. In Cloudflare Pages, connect the repository and choose the Astro preset. Use `npm run build` as the build command and `dist` as the output directory. Set `NODE_VERSION` to `24`.
-4. Set `SITE_URL` to the final HTTPS origin for canonical URLs. The default `pages.dev` domain works with all root-relative routes. When adding a custom domain, update `SITE_URL` and rebuild.
-5. To publish subsequent updates, review the changes locally, run `npm run check && npm run build`, then push to the connected branch.
+Use a dedicated private GitHub repository and keep the complete source, assets and lockfile there. The static build is generated from the repository on each deployment.
 
-No public deployment is configured in this phase.
+### One-time setup
+
+1. Create an empty private GitHub repository. From this project directory, connect it and push the existing `main` branch. Replace `OWNER/REPOSITORY` with the actual GitHub repository path.
+
+   ```sh
+   git remote add origin https://github.com/OWNER/REPOSITORY.git
+   git push -u origin main
+   ```
+
+2. Review the site locally and approve content for publication before connecting Cloudflare Pages. Saving the Git integration can trigger the first public deployment, even when the GitHub repository is private.
+3. In Cloudflare, go to **Workers & Pages**, create a **Pages** project, choose **Connect to Git**, and select the portfolio repository. Configure the project as follows.
+
+   | Setting | Value |
+   | --- | --- |
+   | Production branch | `main` |
+   | Root directory | Repository root (leave blank) |
+   | Build command | `npm ci && npm run verify` |
+   | Build output directory | `dist` |
+   | Production environment variable | `NODE_VERSION=24` |
+   | Production environment variable | `SKIP_DEPENDENCY_INSTALL=true` |
+   | Production environment variable | `SITE_URL=https://YOUR-PROJECT.pages.dev` |
+
+   `SKIP_DEPENDENCY_INSTALL` lets the build command install from the committed lockfile with `npm ci`. Set `SITE_URL` to the actual HTTPS origin for canonical URLs. You can change it and rebuild after adding a custom domain.
+4. Keep automatic production deployments enabled for `main`. Under **Settings → Builds & deployments → Branch control**, turn off preview deployments for other branches unless you intentionally want shareable branch builds.
+
+### Update the site
+
+1. Pull the latest `main` and create a working branch.
+2. Make and preview the changes locally, then run `npm run verify`.
+3. Push the working branch to GitHub and open a pull request. Review content and assets before merging.
+4. Merge into `main` when ready to publish. Cloudflare Pages runs the verification and static build and serves the result if the build succeeds. Check the deployment status and visit the production URL after the release.
+
+No database, authentication service or deployment API token is required. Cloudflare's Git integration handles publishing.
