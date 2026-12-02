@@ -1,0 +1,64 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import DesignVisual from '../components/DesignVisual.astro';
+const entries = (await getCollection('design')).sort((a,b) => a.data.order-b.data.order);
+const items = await Promise.all(entries.map(async item => ({ item, ...(await render(item)) })));
+const categories = [...new Set(entries.map(item => item.data.category))];
+---
+<Base title="Design" description="Graphic design, publications, branding and digital creative by Mitchel Jackson.">
+  <div class="wrap">
+    <header class="page-intro"><h1>Design</h1><p>Print, identity and digital creative. The initial gallery shows how different artwork formats will be displayed.</p></header>
+    <div class="filters" aria-label="Filter design collections" hidden>
+      <button type="button" data-filter="" aria-pressed="true">All collections</button>
+      {categories.map(category => <button type="button" data-filter={category} aria-pressed="false">{category}</button>)}
+    </div>
+    <div class="gallery-grid">
+      {items.map(({ item, Content }) => <article id={item.id} data-category={item.data.category}>
+        <button class="gallery-open" type="button" aria-haspopup="dialog" data-dialog={`gallery-${item.id}`} disabled>
+          <DesignVisual {item} />
+          <span class="gallery-label">{item.data.title}<span aria-hidden="true">↗</span></span>
+        </button>
+        <dialog id={`gallery-${item.id}`} aria-labelledby={`title-${item.id}`}>
+          <div class="dialog-top"><h2 id={`title-${item.id}`}>{item.data.title}</h2><form method="dialog"><button class="control" aria-label="Close gallery" autofocus>✕</button></form></div>
+          {(item.data.organization || item.data.date) && <p>{[item.data.organization, item.data.date].filter(Boolean).join(' · ')}</p>}
+          <div class="prose"><Content /></div>
+          {item.data.project && <a class="text-link" href={`/work/${item.data.project}/`}>Read the case study ↗</a>}
+          {item.data.images.length ? item.data.images.map((image, index) => <figure data-frame hidden={index !== 0}><img src={image.src} alt={image.alt} loading="lazy" />{image.caption && <figcaption>{image.caption}</figcaption>}</figure>) : <DesignVisual {item} />}
+          {item.data.images.length > 1 && <div class="control-row"><button class="control" data-gallery-step="-1" aria-label="Previous image">←</button><span data-image-count aria-live="polite">1 / {item.data.images.length}</span><button class="control" data-gallery-step="1" aria-label="Next image">→</button></div>}
+        </dialog>
+      </article>)}
+    </div>
+  </div>
+</Base>
+<script>
+  const filters = document.querySelector<HTMLElement>('.filters');
+  if (filters) filters.hidden = false;
+  const cards = document.querySelectorAll<HTMLElement>('.gallery-grid article');
+  document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('[data-filter]').forEach(filter => filter.setAttribute('aria-pressed', String(filter === button)));
+      cards.forEach(card => { card.hidden = !!button.dataset.filter && card.dataset.category !== button.dataset.filter; });
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-dialog]').forEach(button => {
+    const dialog = document.getElementById(button.dataset.dialog!) as HTMLDialogElement;
+    button.disabled = false;
+    button.addEventListener('click', () => dialog.showModal());
+    dialog.addEventListener('close', () => button.focus());
+    const frames = [...dialog.querySelectorAll<HTMLElement>('[data-frame]')];
+    let current = 0;
+    function step(delta: number) {
+      if (frames.length < 2) return;
+      frames[current]!.hidden = true;
+      current = (current + delta + frames.length) % frames.length;
+      frames[current]!.hidden = false;
+      dialog.querySelector('[data-image-count]')!.textContent = `${current + 1} / ${frames.length}`;
+    }
+    dialog.querySelectorAll<HTMLButtonElement>('[data-gallery-step]').forEach(control => control.addEventListener('click', () => step(Number(control.dataset.galleryStep))));
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') step(-1);
+      if (event.key === 'ArrowRight') step(1);
+    });
+  });
+</script>

@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile } from '../profile';
+---
+<Base title="About" description="Meet Mitchel Jackson and read about his background in marketing, athletics and digital products.">
+  <div class="wrap">
+    <header class="page-intro"><h1>About <em>me.</em></h1><p>I’m Mitchel Jackson. I’m interested in what happens behind the scenes, where people, processes and technology meet.</p></header>
+    <div class="about-grid">
+      <div class="portrait-placeholder"><span>Portrait placeholder</span></div>
+      <div class="prose">
+        <h2>My story</h2>
+        <p>I studied acoustics at Columbia College Chicago and earned a Bachelor of Science in Marketing from Aurora University, graduating Cum Laude in May 2025.</p>
+        <p>I joined the Sugar Grove Park District through a marketing internship. From there, I moved into athletic coordination and took on responsibilities in athletics management and marketing leadership.</p>
+        <h2>My approach</h2>
+        <p>I like to understand how work gets done before I try to change it. That often means looking at the same process from several perspectives, asking which steps cause friction, and figuring out what people could realistically maintain over time.</p>
+        <p>That curiosity has led me toward digital products, organizational improvement and AI-assisted development.</p>
+      </div>
+    </div>
+    <section class="contact-section section" id="contact">
+      <h2>Contact</h2>
+      <div>
+        {!profile.email && !profile.linkedin && !profile.resume && <p>Professional contact details and résumé are forthcoming.</p>}
+        {profile.email && <p><a class="text-link" href={`mailto:${profile.email}`}>{profile.email} ↗</a></p>}
+        {profile.linkedin && <p><a class="text-link" href={profile.linkedin}>LinkedIn ↗</a></p>}
+        {profile.resume && <p><a class="text-link" href={profile.resume} download>Download résumé ↓</a></p>}
+      </div>
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,12 @@
+---
+interface Props { label?: string }
+const { label } = Astro.props;
+---
+<div class="case-media-grid" role={label ? 'group' : undefined} aria-label={label}><slot /></div>
+<style>
+  .case-media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+  }
+</style>

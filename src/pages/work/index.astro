@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+const projects = (await getCollection('projects')).sort((a,b) => a.data.order-b.data.order);
+const presentations = new Map((await getCollection('presentations')).map(entry => [entry.id, entry.data.development ? 'sample' : 'standard'] as const));
+---
+<Base title="Work" description="Projects in digital products, website design and operational improvement by Mitchel Jackson.">
+  <div class="wrap">
+    <header class="page-intro"><h1>Work</h1><p>Digital products, websites and tools shaped by the people and processes they serve.</p></header>
+    <div class="work-index">{projects.map(project => <ProjectCard {project} index presentation={presentations.get(project.id)} />)}</div>
+  </div>
+</Base>

@@ -1,0 +1,19 @@
+---
+import type { CollectionEntry } from 'astro:content';
+type Slide = CollectionEntry<'presentations'>['data']['slides'][number];
+const { slide, index, projectTitle } = Astro.props as { slide: Slide; index: number; projectTitle: string };
+const { id, type, title, text, media, items, demo } = slide;
+const steps = type === 'process' || type === 'timeline';
+---
+<section id={id} class:list={['slide', `slide-${type}`, { 'has-media': media?.length || demo }]} aria-labelledby={`slide-title-${id}`} data-slide>
+  <div class="slide-copy">
+    <p class="eyebrow">{projectTitle}</p>
+    <h2 id={`slide-title-${id}`} tabindex="-1">{title}</h2>
+    {text && <p>{text}</p>}
+    {items?.length && (steps ? <ol class="slide-list">{items.map(item => <li>{item}</li>)}</ol> : <ul class="slide-list">{items.map(item => <li>{item}</li>)}</ul>)}
+  </div>
+  {media?.length && <div class="slide-media">{media.map(image => <figure><img src={image.src} alt={image.alt} loading={index === 0 ? 'eager' : 'lazy'} />{image.caption && <figcaption>{image.caption}</figcaption>}</figure>)}</div>}
+  {demo && <div class="slide-media">{demo.kind === 'video' ?
+    <video src={demo.src} controls preload="metadata">{demo.captions && <track kind="captions" src={demo.captions} srclang="en" label="English" />}</video> :
+    <iframe src={demo.src} title={title} loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>}</div>}
+</section>

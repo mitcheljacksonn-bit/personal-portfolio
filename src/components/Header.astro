@@ -1,0 +1,12 @@
+---
+const path = Astro.url.pathname;
+const nav = [['Work', '/work/'], ['Design', '/design/'], ['About', '/about/']];
+---
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header wrap">
+  <a class="wordmark" href="/" aria-label="Mitchel Jackson, home"><span class="monogram" aria-hidden="true">MJ</span> <span>Mitchel Jackson</span></a>
+  <nav aria-label="Main navigation">
+    {nav.map(([label, href]) => <a href={href} aria-current={path.startsWith(href!) ? 'page' : undefined}>{label}</a>)}
+  </nav>
+  <a class="contact-link" href="/about/#contact">Contact <span aria-hidden="true">↗</span></a>
+</header>

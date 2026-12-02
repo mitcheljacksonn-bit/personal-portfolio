@@ -1,0 +1,117 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Slide from '../../../components/Slide.astro';
+export async function getStaticPaths() {
+  const entries = await getCollection('presentations');
+  return (await Promise.all(entries.map(async presentation => {
+    const project = await getEntry('projects', presentation.id);
+    return project ? { params: { slug: project.id }, props: { project, presentation } } : null;
+  }))).filter(entry => entry !== null);
+}
+const { project, presentation } = Astro.props;
+const { development, slides, overview } = presentation.data;
+---
+<Base title={`${project.data.title} presentation`} description={project.data.description} presentation>
+  <div class="deck" data-deck>
+    <header class="deck-header">
+      <a class="text-link" href={`/work/${project.id}/`}>← Case study</a>
+      <h1>{development ? 'Development sample' : project.data.title}</h1>
+      <button type="button" class="control" data-fullscreen hidden>Full screen</button>
+    </header>
+    <div class="deck-stage">{slides.map((slide, index) => <Slide {slide} {index} projectTitle={project.data.shortTitle ?? project.data.title} />)}</div>
+    <footer class="deck-footer" hidden>
+      <progress max={slides.length} value="1" aria-label="Presentation progress"></progress>
+      <div class="control-row">
+        <button type="button" class="control" data-step="-1" aria-label="Previous slide">←</button>
+        <span data-count aria-live="polite">1 / {slides.length}</span>
+        <button type="button" class="control" data-step="1" aria-label="Next slide">→</button>
+        {overview && <button type="button" class="control" data-overview>Slide overview</button>}
+      </div>
+    </footer>
+    {overview && <dialog aria-labelledby="overview-title">
+      <div class="dialog-top"><h2 id="overview-title">Slides</h2><form method="dialog"><button class="control" aria-label="Close overview">✕</button></form></div>
+      <ol>{slides.map(slide => <li><a href={`#${slide.id}`}>{slide.title}</a></li>)}</ol>
+    </dialog>}
+  </div>
+</Base>
+<script>
+  const deck = document.querySelector<HTMLElement>('[data-deck]')!;
+  const stage = deck.querySelector<HTMLElement>('.deck-stage')!;
+  const slides = [...deck.querySelectorAll<HTMLElement>('[data-slide]')];
+  const previous = deck.querySelector<HTMLButtonElement>('[data-step="-1"]')!;
+  const next = deck.querySelector<HTMLButtonElement>('[data-step="1"]')!;
+  const count = deck.querySelector<HTMLElement>('[data-count]')!;
+  const progress = deck.querySelector<HTMLProgressElement>('progress')!;
+  const fullscreen = deck.querySelector<HTMLButtonElement>('[data-fullscreen]')!;
+  const overview = deck.querySelector<HTMLDialogElement>('dialog');
+  const overviewButton = deck.querySelector<HTMLButtonElement>('[data-overview]');
+  let current = 0;
+  function showFromHash() {
+    const index = slides.findIndex(slide => '#' + slide.id === location.hash);
+    current = Math.max(index, 0);
+    slides.forEach((slide, i) => { slide.hidden = i !== current; });
+    count.textContent = `${current + 1} / ${slides.length}`;
+    progress.value = current + 1;
+    previous.setAttribute('aria-disabled', String(current === 0));
+    next.setAttribute('aria-disabled', String(current === slides.length - 1));
+    overview?.querySelectorAll('a').forEach((link, i) => {
+      if (i === current) link.setAttribute('aria-current', 'step');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  function move(index: number, focus = false) {
+    const slide = slides[index];
+    if (!slide) return;
+    if (index !== current) history.pushState(null, '', '#' + slide.id);
+    showFromHash();
+    if (focus) slide.querySelector('h2')?.focus({ preventScroll: true });
+  }
+  showFromHash();
+  deck.dataset.ready = '';
+  deck.querySelector<HTMLElement>('.deck-footer')!.hidden = false;
+  addEventListener('hashchange', showFromHash);
+  previous.addEventListener('click', () => move(current - 1));
+  next.addEventListener('click', () => move(current + 1));
+  fullscreen.hidden = !document.fullscreenEnabled;
+  fullscreen.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await deck.requestFullscreen();
+    } catch {
+      fullscreen.textContent = 'Full screen unavailable';
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    fullscreen.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+  });
+  overviewButton?.addEventListener('click', () => overview?.showModal());
+  overview?.querySelectorAll('a').forEach((link, index) => link.addEventListener('click', event => {
+    event.preventDefault();
+    overview.close();
+    move(index, true);
+  }));
+  deck.addEventListener('keydown', event => {
+    if (overview?.open || (event.target instanceof Element && event.target.closest('video, iframe, input, textarea, select, [contenteditable]'))) return;
+    if (event.key === 'Escape' && document.fullscreenElement) void document.exitFullscreen();
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      move(current + (event.key === 'ArrowLeft' ? -1 : 1));
+    }
+  });
+  let start: Touch | undefined;
+  stage.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 && !(event.target instanceof Element && event.target.closest('video, iframe, a, button')) ? event.touches[0] : undefined;
+  }, { passive: true });
+  stage.addEventListener('touchend', event => {
+    if (!start) return;
+    const end = [...event.changedTouches].find(touch => touch.identifier === start?.identifier);
+    if (end) {
+      const dx = end.clientX - start.clientX;
+      const dy = end.clientY - start.clientY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) move(current + (dx < 0 ? 1 : -1));
+    }
+    start = undefined;
+  }, { passive: true });
+  stage.addEventListener('touchcancel', () => { start = undefined; }, { passive: true });
+</script>

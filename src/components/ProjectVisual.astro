@@ -1,0 +1,15 @@
+---
+import type { CollectionEntry } from 'astro:content';
+const { project } = Astro.props as { project: CollectionEntry<'projects'> };
+const { cover, motif } = project.data;
+---
+{cover ? <img class="project-visual project-cover" src={cover.src} alt={cover.alt} width="1200" height="800" loading="lazy" /> :
+<div class:list={['project-visual', motif ?? 'workflow']}>
+  <div class="visual-art" aria-hidden="true">
+    {motif === 'park' ? <><i></i><i></i><i></i><i></i></> :
+     motif === 'bakery' ? <><i></i><i></i><i></i><i></i></> :
+     motif === 'league' ? <><i></i><i></i><i></i></> :
+     <><i></i><i></i><i></i></>}
+  </div>
+  <span class="visual-label">Project image placeholder</span>
+</div>}

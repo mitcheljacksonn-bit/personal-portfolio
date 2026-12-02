@@ -1,0 +1,9 @@
+{
+  "development": true,
+  "slides": [
+    {"id":"opening","type":"title","title":"A website for residents and staff","text":"Sugar Grove Park District website redesign"},
+    {"id":"audiences","type":"statement","title":"Who needs the site to work?","text":"Residents need to find information. Staff need to keep that information current."},
+    {"id":"priorities","type":"objectives","title":"Three design priorities","items":["Make navigation clearer","Design for accessibility","Make content easier to maintain"]},
+    {"id":"closing","type":"closing","title":"What would make the site easier to use?","text":"The final presentation can use approved examples to show how the redesign addresses that question."}
+  ]
+}

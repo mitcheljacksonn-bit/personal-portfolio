@@ -1,0 +1,14 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption?: string;
+}
+const { src, alt, width, height, caption } = Astro.props;
+---
+<figure>
+  <img {src} {alt} {width} {height} loading="lazy" />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

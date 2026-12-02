@@ -1,0 +1,8 @@
+---
+import type { CollectionEntry } from 'astro:content';
+const { item } = Astro.props as { item: CollectionEntry<'design'> };
+const { format, images } = item.data;
+---
+<div class:list={['design-visual', format]}>
+  {images[0] ? <img src={images[0].src} alt={images[0].alt} loading="lazy" /> : <span>Artwork placeholder</span>}
+</div>
