@@ -79,9 +79,8 @@ Use a dedicated private GitHub repository and keep the complete source, assets a
 
 ### Update the site
 
-1. Pull the latest `main` and create a working branch.
-2. Make and preview the changes locally, then run `npm run verify`.
-3. Push the working branch to GitHub and open a pull request. Review content and assets before merging.
-4. Merge into `main` when ready to publish. Cloudflare Pages runs the verification and static build and serves the result if the build succeeds. Check the deployment status and visit the production URL after the release.
+1. Start from the latest `main` and make the changes in Codex.
+2. Preview the changes locally and run `npm run verify`. Review the content and assets for release.
+3. Commit the tested changes and run `git push origin main`. Once connected, Cloudflare Pages automatically verifies and builds each push to `main`. Check the deployment status and visit the production URL after the release.
 
 No database, authentication service or deployment API token is required. Cloudflare's Git integration handles publishing.
